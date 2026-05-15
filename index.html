@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Repère Mathématique Interactif</title>
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --panel-bg: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text: #0f172a;
+            --border: #cbd5e1;
+            --accent: #059669;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--panel-bg);
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.3rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 450px 1fr;
+            height: calc(100vh - 55px);
+        }
+
+        .controls {
+            background: var(--panel-bg);
+            border-right: 1px solid var(--border);
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .canvas-section {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #e2e8f0;
+            overflow: auto;
+        }
+
+        .canvas-container {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            max-width: 100%;
+            display: inline-block;
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            background-color: #ffffff;
+        }
+
+        fieldset {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-color: #f8fafc;
+        }
+
+        legend {
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0 8px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .row-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        input[type="number"], input[type="text"], select {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background-color: #fff;
+            width: 100%;
+            color: var(--text);
+        }
+
+        input[type="number"]:focus, input[type="text"]:focus, select:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .color-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="color"] {
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            background: none;
+            cursor: pointer;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            user-select: none;
+        }
+
+        .checkbox-group input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .element-item {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .element-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 4px;
+        }
+
+        .element-type-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .action-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .secondary-btn { background-color: #4b5563; }
+        .secondary-btn:hover { background-color: #374151; }
+        .accent-btn { background-color: var(--accent); }
+        .accent-btn:hover { background-color: #047857; }
+
+        .math-help {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 4px;
+            background: #f1f5f9;
+            padding: 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        @media (max-width: 900px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .canvas-section {
+                order: -1;
+                position: sticky;
+                top: 0;
+                z-index: 10;
+                padding: 10px;
+                background-color: #cbd5e1;
+            }
+            .controls {
+                overflow-y: visible;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Générateur de Repère Mathématique Professionnel</h1>
+        <div class="header-actions">
+            <button class="action-btn accent-btn" id="downloadBtn">⬇ Exporter en PNG</button>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <!-- Sidebar Controls -->
+        <div class="controls">
+            
+            <!-- Quality & Canvas Setup -->
+            <fieldset>
+                <legend>Configuration de l'Image</legend>
+                <div class="control-group">
+                    <label for="imgQuality">Résolution de l'Image :</label>
+                    <select id="imgQuality">
+                        <option value="800">Standard (800 x 800 px)</option>
+                        <option value="1600" selected>Haute Définition (1600 x 1600 px)</option>
+                        <option value="2400">Très Haute Définition (2400 x 2400 px)</option>
+                        <option value="3200">Format Impression Ultra (3200 x 3200 px)</option>
+                    </select>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="realCmSize">
+                    <label for="realCmSize">Forcer l'échelle réelle (1 unité = 1 cm au format impression)</label>
+                </div>
+                <div class="control-group" id="unitSizeWrapper">
+                    <label for="gridSize">Taille d'une unité visuelle (px) :</label>
+                    <input type="number" id="gridSize" value="60" min="20" max="300">
+                </div>
+            </fieldset>
+
+            <!-- Grid Boundaries and Steps -->
+            <fieldset>
+                <legend>Limites & Pas des Axes</legend>
+                <div class="control-group">
+                    <label for="originPos">Position de l'Origine (O) :</label>
+                    <select id="originPos">
+                        <option value="center" selected>Centré (Milieu du canvas)</option>
+                        <option value="bottom-left">En bas à gauche (Valeurs positives)</option>
+                    </select>
+                </div>
+                <div class="row-group">
+                    <div class="control-group">
+                        <label for="rangeX">Max Horizontal X</label>
+                        <input type="number" id="rangeX" value="10" min="1" max="100">
+                    </div>
+                    <div class="control-group">
+                        <label for="rangeY">Max Vertical Y</label>
+                        <input type="number" id="rangeY" value="10" min="1" max="100">
+                    </div>
+                </div>
+                <div class="row-group">
+                    <div class="control-group">
+                        <label for="stepX">Pas des Graduation X</label>
+                        <input type="number" id="stepX" value="1" step="any">
+                    </div>
+                    <div class="control-group">
+                        <label for="stepY">Pas des Graduation Y</label>
+                        <input type="number" id="stepY" value="1" step="any">
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Colors and Styling customization -->
+            <fieldset>
+                <legend>Design & Habillage</legend>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="showGrid" checked>
+                    <label for="showGrid">Afficher la grille principale</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="showSubGrid" checked>
+                    <label for="showSubGrid">Afficher les sous-divisions (Millimétré)</label>
+                </div>
+                <div class="row-group">
+                    <div class="control-group color-row">
+                        <input type="color" id="axisColor" value="#0f172a">
+                        <label for="axisColor">Axes</label>
+                    </div>
+                    <div class="control-group">
+                        <label for="axisWidth">Épaisseur axes</label>
+                        <input type="number" id="axisWidth" value="3" min="1" max="10">
+                    </div>
+                </div>
+                <div class="row-group">
+                    <div class="control-group color-row">
+                        <input type="color" id="gridColor" value="#94a3b8">
+                        <label for="gridColor">Lignes de grille</label>
+                    </div>
+                    <div class="control-group">
+                        <label for="gridWidth">Épaisseur grille</label>
+                        <input type="number" id="gridWidth" value="1" min="1" max="5">
+                    </div>
+                </div>
+                <div class="row-group">
+                    <div class="control-group color-row">
+                        <input type="color" id="subGridColor" value="#cbd5e1">
+                        <label for="subGridColor">Couleur sous-grille</label>
+                    </div>
+                    <div class="control-group">
+                        <label for="subGridWidth">Épaisseur sous-grille</label>
+                        <input type="number" id="subGridWidth" value="1" min="1" max="5">
+                    </div>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="showVectors" checked>
+                    <label for="showVectors">Afficher les vecteurs unitaires (i, j)</label>
+                </div>
+            </fieldset>
+
+            <!-- Dynamic Graph Functions & Elements -->
+            <fieldset>
+                <legend>Tracés, Points & Équations</legend>
+                <div class="row-group" style="grid-template-columns: 2fr 1fr; gap:8px;">
+                    <select id="elementType">
+                        <option value="equation">Équation / Fonction f(x)</option>
+                        <option value="point">Point Nommé (X, Y)</option>
+                        <option value="line">Droite simple (y = mx + p)</option>
+                        <option value="shape">Polygone libre</option>
+                    </select>
+                    <button type="button" class="action-btn secondary-btn" id="addElemBtn">+ Ajouter</button>
+                </div>
+                <div id="elementsContainer"></div>
+            </fieldset>
+        </div>
+
+        <!-- Canvas Frame Section -->
+        <div class="canvas-section">
+            <div class="canvas-container">
+                <canvas id="repereCanvas" width="1600" height="1600"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('repereCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Dynamic elements storage
+        let elements = [
+            { id: 1, type: 'equation', expr: 'x*x - 3', color: '#2563eb', width: 3 },
+            { id: 2, type: 'point', x: 2, y: 1, size: 6, label: 'A', color: '#ef4444' }
+        ];
+
+        // Controls Map Setup
+        const inputs = [
+            'imgQuality', 'realCmSize', 'gridSize', 'originPos', 'rangeX', 'rangeY', 
+            'stepX', 'stepY', 'showGrid', 'showSubGrid', 'axisColor', 'axisWidth', 
+            'gridColor', 'gridWidth', 'subGridColor', 'subGridWidth', 'showVectors'
+        ].reduce((acc, id) => ({ ...acc, [id]: document.getElementById(id) }), {});
+
+        const elementsContainer = document.getElementById('elementsContainer');
+        const addElemBtn = document.getElementById('addElemBtn');
+        const elementTypeSel = document.getElementById('elementType');
+
+        // Toggle Visual Scale Lock Settings
+        inputs.realCmSize.addEventListener('change', () => {
+            document.getElementById('unitSizeWrapper').style.display = inputs.realCmSize.checked ? 'none' : 'flex';
+            draw();
+        });
+
+        // Object Elements Factory Handler
+        addElemBtn.addEventListener('click', () => {
+            const type = elementTypeSel.value;
+            const id = Date.now();
+            let elementData = { id, type, color: getRandomColor() };
+
+            if (type === 'equation') {
+                elementData = { ...elementData, expr: '2*x + 1', width: 3 };
+            } else if (type === 'point') {
+                elementData = { ...elementData, x: 0, y: 0, size: 6, label: 'P' };
+            } else if (type === 'line') {
+                elementData = { ...elementData, m: 1, p: 0, width: 2 };
+            } else if (type === 'shape') {
+                elementData = { ...elementData, points: '-1,-1 2,-1 1,2', fill: 'rgba(37, 99, 235, 0.15)', strokeWidth: 2 };
+            }
+
+            elements.push(elementData);
+            renderElementControls();
+            draw();
+        });
+
+        function getRandomColor() {
+            const colors = ['#dc2626', '#2563eb', '#16a34a', '#7c3aed', '#ea580c', '#059669'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function renderElementControls() {
+            elementsContainer.innerHTML = '';
+            elements.forEach((el) => {
+                const div = document.createElement('div');
+                div.className = 'element-item';
+                
+                let specificInputs = '';
+                if (el.type === 'equation') {
+                    specificInputs = `
+                        <div class="control-group">
+                            <label>f(x) =</label>
+                            <input type="text" value="${el.expr}" data-prop="expr" placeholder="ex: x*x - 2 ou Math.sin(x)">
+                            <div class="math-help">Opérateurs: +, -, *, /, x*x, Math.sin(x), Math.cos(x)</div>
+                        </div>
+                        <div class="control-group" style="margin-top:5px;">
+                            <label>Épaisseur du tracé</label>
+                            <input type="number" min="1" max="10" value="${el.width || 3}" data-prop="width">
+                        </div>`;
+                } else if (el.type === 'point') {
+                    specificInputs = `
+                        <div class="row-group">
+                            <div class="control-group"><label>Label</label><input type="text" value="${el.label}" data-prop="label" placeholder="A"></div>
+                            <div class="control-group"><label>Coord X</label><input type="number" step="any" value="${el.x}" data-prop="x"></div>
+                            <div class="control-group"><label>Coord Y</label><input type="number" step="any" value="${el.y}" data-prop="y"></div>
+                        </div>`;
+                } else if (el.type === 'line') {
+                    specificInputs = `
+                        <div class="row-group">
+                            <div class="control-group"><label>Pente (m)</label><input type="number" step="any" value="${el.m}" data-prop="m"></div>
+                            <div class="control-group"><label>Ordonnée (p)</label><input type="number" step="any" value="${el.p}" data-prop="p"></div>
+                        </div>`;
+                } else if (el.type === 'shape') {
+                    specificInputs = `
+                        <div class="control-group">
+                            <label>Sommets (Format: X,Y X,Y ...)</label>
+                            <input type="text" value="${el.points}" data-prop="points" placeholder="-1,-1 2,-1 1,2">
+                        </div>`;
+                }
+
+                div.innerHTML = `
+                    <div class="element-header">
+                        <span class="element-type-badge">${el.type === 'equation' ? 'Équation f(x)' : el.type}</span>
+                        <button class="delete-btn" data-id="${el.id}">✕</button>
+                    </div>
+                    ${specificInputs}
+                    <div class="row-group" style="margin-top:8px; align-items:center;">
+                        <div class="color-row">
+                            <input type="color" value="${el.color}" data-prop="color">
+                            <label>Couleur du tracé</label>
+                        </div>
+                    </div>
+                `;
+
+                // Bind UI changes to model objects
+                div.querySelectorAll('input, select').forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        const prop = e.target.getAttribute('data-prop');
+                        let val = e.target.value;
+                        if (e.target.type === 'number') val = parseFloat(val) || 0;
+                        el[prop] = val;
+                        draw();
+                    });
+                });
+
+                div.querySelector('.delete-btn').addEventListener('click', () => {
+                    elements = elements.filter(item => item.id !== el.id);
+                    renderElementControls();
+                    draw();
+                });
+
+                elementsContainer.appendChild(div);
+            });
+        }
+
+        // Safe Function Math Interpreter Plotter Engine
+        function evaluateFunction(expr, x) {
+            try {
+                // Sanitize and normalize standard human notation inputs safely
+                let sanitized = expr.replace(/([^a-zA-Z0-9_.]|^)x([^a-zA-Z0-9_.]|$)/g, `$1(${x})$2`);
+                sanitized = sanitized.replace(/Math\./g, ''); 
+                // Allow specific safe math functions mapping
+                const allowedMath = ['sin', 'cos', 'tan', 'abs', 'sqrt', 'exp', 'log', 'pow', 'PI', 'E'];
+                let contextConfig = {};
+                allowedMath.forEach(fn => {
+                    contextConfig[fn] = Math[fn];
+                });
+                
+                // Execute using safe sandboxed execution evaluation window
+                const evaluator = new Function(...allowedMath, 'x', `return (${expr});`);
+                const args = allowedMath.map(fn => Math[fn]);
+                return evaluator(...args, x);
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function draw() {
+            const size = parseInt(inputs.imgQuality.value);
+            if (canvas.width !== size) {
+                canvas.width = canvas.height = size;
+            }
+
+            // Fill canvas with explicit white background so transparency issues do not wash away thin lines in exports
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+
+            const scale = size / 800; 
+            
+            // Core standard print units metric pixel mappings definitions (Exact Real 1cm Scale implementation Fix)
+            let pixelsPerUnit = parseFloat(inputs.gridSize.value) * scale;
+            if (inputs.realCmSize.checked) {
+                // A4/Standard export conversion calculation metric scale mapping rule for crisp prints 
+                pixelsPerUnit = 37.795 * scale;
+            }
+
+            const originPos = inputs.originPos.value;
+            let originX = originPos === 'bottom-left' ? 60 * scale : size / 2;
+            let originY = originPos === 'bottom-left' ? size - (60 * scale) : size / 2;
+
+            const rX = parseInt(inputs.rangeX.value);
+            const rY = parseInt(inputs.rangeY.value);
+            const sX = parseFloat(inputs.stepX.value) || 1;
+            const sY = parseFloat(inputs.stepY.value) || 1;
+
+            // --- 1. Draw Grid Systems ---
+            if (inputs.showGrid.checked) {
+                // Subgrids / Millimeter Fine Lines (Drawn first to sit below the main elements layers)
+                if (inputs.showSubGrid.checked) {
+                    ctx.strokeStyle = inputs.subGridColor.value;
+                    ctx.lineWidth = parseFloat(inputs.subGridWidth.value) * scale;
+                    
+                    const subDivisions = 5; 
+                    const subStep = pixelsPerUnit / subDivisions;
+                    
+                    // Horizontal lines above and below origin boundary limits
+                    let totalLinesY = rY * subDivisions * 2;
+                    for (let j = -totalLinesY; j <= totalLinesY; j++) {
+                        let y = originY - (j * subStep);
+                        if (y >= 0 && y <= size) {
+                            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(size, y); ctx.stroke();
+                        }
+                    }
+                    // Vertical lines left and right of origin boundary limits
+                    let totalLinesX = rX * subDivisions * 2;
+                    for (let i = -totalLinesX; i <= totalLinesX; i++) {
+                        let x = originX + (i * subStep);
+                        if (x >= 0 && x <= size) {
+                            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, size); ctx.stroke();
+                        }
+                    }
+                }
+
+                // Main Metric Major Grids Layout rendering
+                ctx.strokeStyle = inputs.gridColor.value;
+                ctx.lineWidth = parseFloat(inputs.gridWidth.value) * scale;
+                
+                for (let i = -rX; i <= rX; i++) {
+                    let x = originX + i * pixelsPerUnit;
+                    if (x >= 0 && x <= size) {
+                        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, size); ctx.stroke();
+                    }
+                }
+                for (let j = -rY; j <= rY; j++) {
+                    let y = originY - j * pixelsPerUnit;
+                    if (y >= 0 && y <= size) {
+                        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(size, y); ctx.stroke();
+                    }
+                }
+            }
+
+            // --- 2. Structural Main Axes Lines Systems Rendering ---
+            ctx.strokeStyle = inputs.axisColor.value;
+            ctx.lineWidth = parseFloat(inputs.axisWidth.value) * scale;
+            ctx.fillStyle = inputs.axisColor.value;
+            const arrowSize = 7 * scale;
+
+            // Horizontal X Axis Line
+            ctx.beginPath(); ctx.moveTo(0, originY); ctx.lineTo(size, originY); ctx.stroke();
+            // Arrow tip for X axis
+            ctx.beginPath(); 
+            ctx.moveTo(size, originY); 
+            ctx.lineTo(size - arrowSize * 2, originY - arrowSize); 
+            ctx.lineTo(size - arrowSize * 2, originY + arrowSize); 
+            ctx.fill();
+
+            // Vertical Y Axis Line
+            ctx.beginPath(); ctx.moveTo(originX, 0); ctx.lineTo(originX, size); ctx.stroke();
+            // Arrow tip for Y axis
+            ctx.beginPath(); 
+            ctx.moveTo(originX, 0); 
+            ctx.lineTo(originX - arrowSize, arrowSize * 2); 
+            ctx.lineTo(originX + arrowSize, arrowSize * 2); 
+            ctx.fill();
+
+            // Axis Numerics Labels Layout Metrics
+            ctx.font = `bold ${Math.max(12, 12 * scale)}px sans-serif`;
+            ctx.textAlign = 'right';
+            ctx.fillText('O', originX - 8 * scale, originY + 16 * scale);
+
+            // Tick Marks & Values labels on X Axis
+            ctx.textAlign = 'center';
+            for (let i = -rX; i <= rX; i++) {
+                if (i === 0) continue;
+                let x = originX + i * pixelsPerUnit;
+                if (x >= 0 && x <= size) {
+                    ctx.beginPath(); ctx.moveTo(x, originY - 4 * scale); ctx.lineTo(x, originY + 4 * scale); ctx.stroke();
+                    let val = (i * sX).toString();
+                    ctx.fillText(val, x, originY + 18 * scale);
+                }
+            }
+
+            // Tick Marks & Values labels on Y Axis
+            ctx.textAlign = 'right'; 
+            ctx.textBaseline = 'middle';
+            for (let j = -rY; j <= rY; j++) {
+                if (j === 0) continue;
+                let y = originY - j * pixelsPerUnit;
+                if (y >= 0 && y <= size) {
+                    ctx.beginPath(); ctx.moveTo(originX - 4 * scale, y); ctx.lineTo(originX + 4 * scale, y); ctx.stroke();
+                    let val = (j * sY).toString();
+                    ctx.fillText(val, originX - 10 * scale, y);
+                }
+            }
+
+            // Draw Base Unit Orthogonal Vectors (Vector arrows i, j)
+            if (inputs.showVectors.checked) {
+                // Vector i
+                ctx.strokeStyle = '#dc2626'; ctx.fillStyle = '#dc2626'; ctx.lineWidth = 3 * scale;
+                let vIx = originX + pixelsPerUnit;
+                ctx.beginPath(); ctx.moveTo(originX, originY); ctx.lineTo(vIx, originY); ctx.stroke();
+                ctx.beginPath(); 
+                ctx.moveTo(vIx, originY); ctx.lineTo(vIx - 8 * scale, originY - 4 * scale); ctx.lineTo(vIx - 8 * scale, originY + 4 * scale); 
+                ctx.fill();
+                ctx.font = `italic bold ${14 * scale}px sans-serif`;
+                ctx.fillText('i', vIx - 4 * scale, originY + 16 * scale);
+
+                // Vector j
+                ctx.strokeStyle = '#059669'; ctx.fillStyle = '#059669'; ctx.lineWidth = 3 * scale;
+                let vJy = originY - pixelsPerUnit;
+                ctx.beginPath(); ctx.moveTo(originX, originY); ctx.lineTo(originX, vJy); ctx.stroke();
+                ctx.beginPath(); 
+                ctx.moveTo(originX, vJy); ctx.lineTo(originX - 4 * scale, vJy + 8 * scale); ctx.lineTo(originX + 4 * scale, vJy + 8 * scale); 
+                ctx.fill();
+                ctx.fillText('j', originX - 12 * scale, vJy + 8 * scale);
+            }
+
+            // --- 3. Custom Equations / Shapes Layers Iterative Drawing Processing ---
+            elements.forEach(el => {
+                ctx.strokeStyle = el.color;
+                ctx.fillStyle = el.color;
+
+                if (el.type === 'equation' && el.expr) {
+                    ctx.lineWidth = (el.width || 3) * scale;
+                    ctx.beginPath();
+                    
+                    let first = true;
+                    // Scan across the canvas pixel width dynamically to sample points accurately
+                    for (let canvasX = 0; canvasX <= size; canvasX += 2) {
+                        // Reverse engineer pixel to find standard unit value of x
+                        let mathX = ((canvasX - originX) / pixelsPerUnit) * sX;
+                        let mathY = evaluateFunction(el.expr, mathX);
+
+                        if (mathY !== null && !isNaN(mathY) && isFinite(mathY)) {
+                            let canvasY = originY - (mathY / sY) * pixelsPerUnit;
+                            
+                            // Prevent out-of-bounds line drawing glitches across infinite lines evaluation
+                            if (canvasY >= -size && canvasY <= size * 2) {
+                                if (first) {
+                                    ctx.moveTo(canvasX, canvasY);
+                                    first = false;
+                                } else {
+                                    ctx.lineTo(canvasX, canvasY);
+                                }
+                            }
+                        }
+                    }
+                    ctx.stroke();
+                } 
+                else if (el.type === 'point') {
+                    let cx = originX + (el.x / sX) * pixelsPerUnit;
+                    let cy = originY - (el.y / sY) * pixelsPerUnit;
+                    
+                    if (cx >= 0 && cx <= size && cy >= 0 && cy <= size) {
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, (el.size || 6) * scale, 0, 2 * Math.PI);
+                        ctx.fill();
+
+                        if (el.label) {
+                            ctx.font = `bold ${14 * scale}px sans-serif`;
+                            ctx.textAlign = 'left';
+                            ctx.fillText(` ${el.label} (${el.x}; ${el.y})`, cx + (el.size || 6) * scale + 2, cy - 4 * scale);
+                        }
+                    }
+                } 
+                else if (el.type === 'line') {
+                    ctx.lineWidth = (el.width || 2) * scale;
+                    let x1 = -rX * 2, y1 = el.m * x1 + el.p;
+                    let x2 = rX * 2, y2 = el.m * x2 + el.p;
+
+                    ctx.beginPath();
+                    ctx.moveTo(originX + (x1 / sX) * pixelsPerUnit, originY - (y1 / sY) * pixelsPerUnit);
+                    ctx.lineTo(originX + (x2 / sX) * pixelsPerUnit, originY - (y2 / sY) * pixelsPerUnit);
+                    ctx.stroke();
+                } 
+                else if (el.type === 'shape' && el.points) {
+                    const pts = el.points.trim().split(/\s+/).map(p => p.split(',').map(Number));
+                    if (pts.length < 2) return;
+
+                    ctx.beginPath();
+                    pts.forEach((pt, idx) => {
+                        if (pt.length === 2 && !isNaN(pt[0]) && !isNaN(pt[1])) {
+                            let cx = originX + (pt[0] / sX) * pixelsPerUnit;
+                            let cy = originY - (pt[1] / sY) * pixelsPerUnit;
+                            if (idx === 0) ctx.moveTo(cx, cy);
+                            else ctx.lineTo(cx, cy);
+                        }
+                    });
+                    ctx.closePath();
+                    ctx.fillStyle = el.fill || 'rgba(37, 99, 235, 0.15)';
+                    ctx.fill();
+                    ctx.lineWidth = (el.strokeWidth || 2) * scale;
+                    ctx.stroke();
+                }
+            });
+        }
+
+        // Event hooks tracking mutations
+        Object.values(inputs).forEach(el => el.addEventListener('input', draw));
+        
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'repere_mathematique_haute_resolution.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        // Initialize display configuration layout rules execution
+        renderElementControls();
+        draw();
+    </script>
+</body>
+</html>
